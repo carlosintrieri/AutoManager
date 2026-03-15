@@ -193,47 +193,273 @@ GET  /api/lojas/{lojaId}/vendas/total
 
 ## 📝 Exemplos de Requisições
 
-### Criar Loja
-```bash
-curl -X POST http://localhost:8082/api/lojas \
-  -H "Authorization: Bearer $TOKEN" \
-  -H "Content-Type: application/json" \
-  -d '{
-    "nome": "Toyota Vila Mariana", "cnpj": "10.234.567/0001-89",
-    "endereco": "Av. Domingos de Morais, 2500", "cidade": "São Paulo",
-    "estado": "SP", "telefone": "(11) 3456-7890",
-    "email": "vilamariana@toyota.com.br", "ativa": true
-  }'
-```
-
-### Criar Cliente
-```bash
-curl -X POST http://localhost:8083/api/lojas/1/clientes \
-  -H "Authorization: Bearer $TOKEN" \
-  -H "Content-Type: application/json" \
-  -d '{
-    "nome": "Maria Silva", "cpf": "123.456.789-00",
-    "telefone": "(11) 98765-4321", "email": "maria@email.com",
-    "endereco": "Rua das Flores, 123", "cidade": "São Paulo",
-    "estado": "SP", "ativo": true
-  }'
-```
-> `lojaId` é preenchido automaticamente pela URL. O mesmo vale para Funcionários, Produtos e Veículos.
-
-### Criar Venda
-```bash
-curl -X POST http://localhost:8086/api/lojas/1/vendas \
-  -H "Authorization: Bearer $TOKEN" \
-  -H "Content-Type: application/json" \
-  -d '{
-    "clienteId": 1, "funcionarioId": 2, "veiculoId": 1,
-    "valorTotal": 145000.00, "formaPagamento": "FINANCIAMENTO",
-    "status": "CONCLUIDA", "dataVenda": "2024-12-10",
-    "observacoes": "Financiamento 60x, entrada 30%."
-  }'
-```
-
 > **Ordem recomendada para popular:** Loja → Cliente + Funcionário + Veículo → Venda
+
+---
+
+### 🏢 Loja
+
+**POST** `http://localhost:8082/api/lojas`
+
+```json
+{
+  "nome": "Toyota Vila Mariana",
+  "cnpj": "10.234.567/0001-89",
+  "endereco": "Av. Domingos de Morais, 2500",
+  "cidade": "São Paulo",
+  "estado": "SP",
+  "telefone": "(11) 3456-7890",
+  "email": "vilamariana@toyota.com.br",
+  "ativa": true
+}
+```
+
+**Resposta `201 Created`:**
+```json
+{
+  "id": 1,
+  "nome": "Toyota Vila Mariana",
+  "cnpj": "10.234.567/0001-89",
+  "endereco": "Av. Domingos de Morais, 2500",
+  "cidade": "São Paulo",
+  "estado": "SP",
+  "telefone": "(11) 3456-7890",
+  "email": "vilamariana@toyota.com.br",
+  "ativa": true,
+  "_links": {
+    "self": { "href": "/api/lojas/1" },
+    "dashboard": { "href": "/api/lojas/1/dashboard" }
+  }
+}
+```
+
+---
+
+### 👤 Cliente
+
+**POST** `http://localhost:8083/api/lojas/1/clientes`
+
+```json
+{
+  "nome": "Maria Silva",
+  "cpf": "123.456.789-00",
+  "telefone": "(11) 98765-4321",
+  "email": "maria@email.com",
+  "endereco": "Rua das Flores, 123",
+  "cidade": "São Paulo",
+  "estado": "SP",
+  "ativo": true
+}
+```
+
+> `lojaId` é preenchido automaticamente pela URL.
+
+**Resposta `201 Created`:**
+```json
+{
+  "id": 1,
+  "nome": "Maria Silva",
+  "cpf": "123.456.789-00",
+  "telefone": "(11) 98765-4321",
+  "email": "maria@email.com",
+  "endereco": "Rua das Flores, 123",
+  "cidade": "São Paulo",
+  "estado": "SP",
+  "ativo": true,
+  "lojaId": 1,
+  "_links": {
+    "self": { "href": "/api/lojas/1/clientes/1" },
+    "loja": { "href": "/api/lojas/1" }
+  }
+}
+```
+
+---
+
+### 👨‍💼 Funcionário
+
+**POST** `http://localhost:8084/api/lojas/1/funcionarios`
+
+```json
+{
+  "nome": "Carlos Eduardo Silva",
+  "cpf": "987.654.321-00",
+  "email": "carlos.silva@toyota.com.br",
+  "telefone": "(11) 91234-5678",
+  "cargo": "Gerente de Vendas",
+  "salario": 8500.00,
+  "dataAdmissao": "2020-03-15",
+  "ativo": true
+}
+```
+
+> `lojaId` é preenchido automaticamente pela URL.
+
+**Resposta `201 Created`:**
+```json
+{
+  "id": 1,
+  "nome": "Carlos Eduardo Silva",
+  "cpf": "987.654.321-00",
+  "email": "carlos.silva@toyota.com.br",
+  "telefone": "(11) 91234-5678",
+  "cargo": "Gerente de Vendas",
+  "salario": 8500.00,
+  "dataAdmissao": "2020-03-15",
+  "ativo": true,
+  "lojaId": 1,
+  "_links": {
+    "self": { "href": "/api/lojas/1/funcionarios/1" },
+    "loja": { "href": "/api/lojas/1" }
+  }
+}
+```
+
+---
+
+### 📦 Produto
+
+**POST** `http://localhost:8085/api/lojas/1/produtos`
+
+```json
+{
+  "nome": "Óleo Motor Sintético 5W30",
+  "descricao": "Óleo sintético de alta performance para motores modernos",
+  "categoria": "Lubrificantes",
+  "fabricante": "Mobil",
+  "preco": 89.90,
+  "quantidadeEstoque": 150,
+  "ativo": true
+}
+```
+
+> `lojaId` é preenchido automaticamente pela URL.
+
+**Resposta `201 Created`:**
+```json
+{
+  "id": 1,
+  "nome": "Óleo Motor Sintético 5W30",
+  "descricao": "Óleo sintético de alta performance para motores modernos",
+  "categoria": "Lubrificantes",
+  "fabricante": "Mobil",
+  "preco": 89.90,
+  "quantidadeEstoque": 150,
+  "ativo": true,
+  "lojaId": 1,
+  "_links": {
+    "self": { "href": "/api/lojas/1/produtos/1" },
+    "loja": { "href": "/api/lojas/1" }
+  }
+}
+```
+
+---
+
+### 🚗 Veículo
+
+**POST** `http://localhost:8087/api/lojas/1/veiculos`
+
+```json
+{
+  "marca": "Toyota",
+  "modelo": "Corolla XEI 2.0 Flex Automático",
+  "placa": "ABC-1D23",
+  "chassi": "9BWZZZ377VT004251",
+  "cor": "Prata Celestial",
+  "tipo": "Sedan",
+  "combustivel": "Flex",
+  "status": "DISPONIVEL",
+  "ano": 2024,
+  "quilometragem": 0,
+  "preco": 145000.00
+}
+```
+
+> `lojaId` é preenchido automaticamente pela URL.  
+> `status` aceita: `DISPONIVEL` · `VENDIDO` · `RESERVADO` · `MANUTENCAO`
+
+**Resposta `201 Created`:**
+```json
+{
+  "id": 1,
+  "marca": "Toyota",
+  "modelo": "Corolla XEI 2.0 Flex Automático",
+  "placa": "ABC-1D23",
+  "chassi": "9BWZZZ377VT004251",
+  "cor": "Prata Celestial",
+  "tipo": "Sedan",
+  "combustivel": "Flex",
+  "status": "DISPONIVEL",
+  "ano": 2024,
+  "quilometragem": 0,
+  "preco": 145000.00,
+  "lojaId": 1,
+  "_links": {
+    "self": { "href": "/api/lojas/1/veiculos/1" },
+    "loja": { "href": "/api/lojas/1" }
+  }
+}
+```
+
+---
+
+### 💰 Venda
+
+**POST** `http://localhost:8086/api/lojas/1/vendas`
+
+```json
+{
+  "clienteId": 1,
+  "funcionarioId": 1,
+  "veiculoId": 1,
+  "valorTotal": 145000.00,
+  "formaPagamento": "FINANCIAMENTO",
+  "status": "CONCLUIDA",
+  "dataVenda": "2024-12-10",
+  "observacoes": "Financiamento 60x, entrada de 30%."
+}
+```
+
+> `lojaId` é preenchido automaticamente pela URL.  
+> `formaPagamento` aceita: `DINHEIRO` · `CARTAO` · `FINANCIAMENTO` · `PIX`  
+> `status` aceita: `PENDENTE` · `CONCLUIDA` · `CANCELADA`
+
+**Resposta `201 Created`:**
+```json
+{
+  "id": 1,
+  "clienteId": 1,
+  "funcionarioId": 1,
+  "veiculoId": 1,
+  "lojaId": 1,
+  "valorTotal": 145000.00,
+  "formaPagamento": "FINANCIAMENTO",
+  "status": "CONCLUIDA",
+  "dataVenda": "2024-12-10",
+  "observacoes": "Financiamento 60x, entrada de 30%.",
+  "_links": {
+    "self":      { "href": "/api/lojas/1/vendas/1" },
+    "detalhada": { "href": "/api/lojas/1/vendas/1/detalhada" },
+    "loja":      { "href": "/api/lojas/1" }
+  }
+}
+```
+
+**GET** `/api/lojas/1/vendas/1/detalhada` — orquestração completa:
+```json
+{
+  "id": 1,
+  "valorTotal": 145000.00,
+  "formaPagamento": "FINANCIAMENTO",
+  "status": "CONCLUIDA",
+  "dataVenda": "2024-12-10",
+  "loja":        { "id": 1, "nome": "Toyota Vila Mariana", "cidade": "São Paulo" },
+  "cliente":     { "id": 1, "nome": "Maria Silva", "cpf": "123.456.789-00" },
+  "funcionario": { "id": 1, "nome": "Carlos Eduardo Silva", "cargo": "Gerente de Vendas" },
+  "veiculo":     { "id": 1, "modelo": "Corolla XEI 2.0 Flex Automático", "placa": "ABC-1D23", "preco": 145000.00 }
+}
+```
 
 ---
 
@@ -273,4 +499,4 @@ automanager-final/
 
 Desenvolvido com ❤️ para **FATEC São José dos Campos**
 
-</div>
+</div>>
